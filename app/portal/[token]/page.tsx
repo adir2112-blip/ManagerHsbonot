@@ -5,7 +5,8 @@ import PortalApp from '@/components/portal/PortalApp'
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'העלאת מסמכים למשרד', robots: { index: false, follow: false } }
 
-export default async function PortalPage({ params }: { params: { token: string } }) {
+export default async function PortalPage(props: { params: Promise<{ token: string }> }) {
+  const params = await props.params;
   const client = await findClientByToken(params.token)
   if (!client) {
     return (

@@ -7,7 +7,8 @@ import { parsePeriodKey, periodKey } from '@/lib/portal'
 
 // Issues a one-time signed upload URL so the browser uploads straight to Supabase Storage —
 // file bytes never pass through the Vercel function (avoids its 4.5MB body limit).
-export async function POST(req: Request, { params }: { params: { token: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ token: string }> }) {
+  const params = await props.params;
   const client = await getPortalSession(params.token)
   if (!client) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
 

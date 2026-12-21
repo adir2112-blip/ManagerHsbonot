@@ -3,7 +3,8 @@ import { requireAdmin } from '@/lib/api-guard'
 
 // No DELETE — form_types are soft-deleted only (active=false), matching the DB's RLS
 // (no delete policy exists) so history never loses a type it once referenced.
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAdmin()
   if ('error' in guard) return guard.error
   const { ctx } = guard

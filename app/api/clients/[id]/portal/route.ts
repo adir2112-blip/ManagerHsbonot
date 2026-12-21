@@ -4,7 +4,8 @@ import { requireAuth } from '@/lib/api-guard'
 
 // Client-card portal settings: ID number (login = its last 4 digits), personal link, and which
 // upload categories apply to this client.
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard
@@ -22,7 +23,8 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   })
 }
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard

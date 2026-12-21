@@ -7,7 +7,8 @@ import { timingSafeEqual } from 'crypto'
 const MAX_FAILS = 5
 const WINDOW_MIN = 15
 
-export async function POST(req: Request, { params }: { params: { token: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ token: string }> }) {
+  const params = await props.params;
   const client = await findClientByToken(params.token)
   if (!client) return NextResponse.json({ error: 'הקישור אינו תקף' }, { status: 404 })
 
@@ -39,6 +40,6 @@ export async function POST(req: Request, { params }: { params: { token: string }
     return NextResponse.json({ error: left > 0 ? `הספרות שגויות. נותרו ${left} ניסיונות.` : `הספרות שגויות. הגישה ננעלה ל-${WINDOW_MIN} דקות.` }, { status: 401 })
   }
 
-  issuePortalSession(client.id, client.portal_token)
+  await issuePortalSession(client.id, client.portal_token)
   return NextResponse.json({ ok: true })
 }

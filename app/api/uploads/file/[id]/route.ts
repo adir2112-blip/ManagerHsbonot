@@ -5,7 +5,8 @@ import { BUCKET } from '@/lib/portal-data'
 
 // Staff-only: redirects to a short-lived signed URL for a client's uploaded file.
 // ?download=1 forces a download with the original file name; otherwise opens inline.
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard

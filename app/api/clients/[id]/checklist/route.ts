@@ -3,7 +3,8 @@ import { requireAuth } from '@/lib/api-guard'
 import { applicableFormTypes } from '@/lib/checklist'
 import { fetchClientFormTypeMap } from '@/lib/client-form-types'
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard
@@ -28,7 +29,8 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
 // Upserts one checklist row for (client, form_type, year, month). Un-checking is an UPDATE
 // (checked=false), never a delete — history/notes are preserved. checked_by/checked_at only
 // move when `checked` is actually part of the request (a note-only edit shouldn't touch them).
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard
