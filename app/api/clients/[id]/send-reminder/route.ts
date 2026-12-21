@@ -9,7 +9,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 // Manual "שלח מייל תזכורת" button on the client card — sends the SAME template as the
 // automatic staged reminders, right now, regardless of stage/day thresholds. Recorded with
 // stage_days_overdue = null so the history can tell manual sends apart from automatic ones.
-export async function POST(_req: Request, { params }: { params: { id: string } }) {
+export async function POST(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard

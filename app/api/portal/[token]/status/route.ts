@@ -5,7 +5,8 @@ import { parsePeriodKey, periodKey, periodLabel } from '@/lib/portal'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(req: Request, { params }: { params: { token: string } }) {
+export async function GET(req: Request, props: { params: Promise<{ token: string }> }) {
+  const params = await props.params;
   const client = await getPortalSession(params.token)
   if (!client) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
 

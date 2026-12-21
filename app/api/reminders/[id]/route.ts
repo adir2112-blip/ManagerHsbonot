@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api-guard'
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard

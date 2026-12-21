@@ -3,7 +3,8 @@ import { requireAuth } from '@/lib/api-guard'
 import { computeMonthStatus, computeReliability, israelToday, listRelevantMonths, type YearMonth } from '@/lib/checklist'
 import { fetchClientFormTypeMap } from '@/lib/client-form-types'
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard
@@ -52,7 +53,8 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   return NextResponse.json({ client, formTypes: formTypes || [], history, today, emailHistory: emailHistory || [], reliability })
 }
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard
@@ -71,7 +73,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
 // Permanent delete (explicit user request) — checklist_items, client_form_types, and
 // reminder_events all cascade-delete with the client, wiping its full report history.
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard

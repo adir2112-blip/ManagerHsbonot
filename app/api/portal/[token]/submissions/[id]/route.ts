@@ -4,7 +4,8 @@ import { getPortalSession } from '@/lib/portal-session'
 import { BUCKET, isAllowedPeriod } from '@/lib/portal-data'
 
 // Lets the client remove something they uploaded by mistake — only for periods still open to them.
-export async function DELETE(_req: Request, { params }: { params: { token: string; id: string } }) {
+export async function DELETE(_req: Request, props: { params: Promise<{ token: string; id: string }> }) {
+  const params = await props.params;
   const client = await getPortalSession(params.token)
   if (!client) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
 

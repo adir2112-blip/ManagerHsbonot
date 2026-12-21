@@ -4,7 +4,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 
 // Self-service "forgot password" can't work here (the account's email is synthetic and
 // undeliverable) — resetting is admin-only from day one.
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAdmin()
   if ('error' in guard) return guard.error
 

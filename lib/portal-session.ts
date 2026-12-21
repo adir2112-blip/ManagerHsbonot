@@ -18,17 +18,19 @@ function sign(payload: string): string {
   return createHmac('sha256', secret()).update(payload).digest('base64url')
 }
 
-export function issuePortalSession(clientId: string, portalToken: string) {
+export async function issuePortalSession(clientId: string, portalToken: string) {
   const exp = Math.floor(Date.now() / 1000) + MAX_AGE_SEC
   const payload = `${clientId}.${exp}`
   const value = `${payload}.${sign(`${payload}.${portalToken}`)}`
-  cookies().set(COOKIE, value, {
+  const store = await cookies()
+  store.set(COOKIE, value, {
     httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: MAX_AGE_SEC,
   })
 }
 
-export function clearPortalSession() {
-  cookies().set(COOKIE, '', { httpOnly: true, path: '/', maxAge: 0 })
+export async function clearPortalSession() {
+  const store = await cookies()
+  store.set(COOKIE, '', { httpOnly: true, path: '/', maxAge: 0 })
 }
 
 export interface PortalClient {
@@ -56,7 +58,7 @@ export async function findClientByToken(token: string): Promise<PortalClient | n
 export async function getPortalSession(token: string): Promise<PortalClient | null> {
   const client = await findClientByToken(token)
   if (!client) return null
-  const raw = cookies().get(COOKIE)?.value
+  const raw = (await cookies()).get(COOKIE)?.value
   if (!raw) return null
   const parts = raw.split('.')
   if (parts.length !== 3) return null

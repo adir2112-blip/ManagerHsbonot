@@ -4,7 +4,8 @@ import { requireAuth } from '@/lib/api-guard'
 // Returns the full ACTIVE catalog with a `selected` flag per type, so the client card can
 // render one toggle list (only active catalog entries are selectable — a disabled type
 // shouldn't be addable to a client even though old checklist_items may still reference it).
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard
@@ -22,7 +23,8 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
 
 // Toggles a single form type on/off for this client — add is an insert, remove is a real
 // delete (this table is just a selection, not history, so nothing needs preserving).
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const guard = await requireAuth()
   if ('error' in guard) return guard.error
   const { ctx } = guard
